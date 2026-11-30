@@ -61,7 +61,8 @@ public class SerpentsTrajectoryLibrary
         class NearFlower implements SerpentsTrajectory
         {
             @Override
-            public Path toScore() {
+            public Path toScore()
+            {
                 return Paths.curve(
                         SerpentsMathHelper.redStartingPositionNearFlower,
                         SerpentsMathHelper.redControlPoint3,
