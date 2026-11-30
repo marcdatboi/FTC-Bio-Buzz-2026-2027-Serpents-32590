@@ -61,6 +61,7 @@ public class SerpentsRobotHardware {
         this.backLeft = this.hwMap.get(DcMotor.class, "backLeft"); // Port C3
         this.allMotors = new DcMotor[]{this.frontRight, backRight, frontLeft, backLeft};
 
+
         // --- Intake ---
         this.intakeMotor = hwMap.get(DcMotor.class, "intakeMotor"); // Port E0
         this.intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
