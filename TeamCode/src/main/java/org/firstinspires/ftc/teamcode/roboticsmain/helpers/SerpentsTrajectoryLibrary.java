@@ -17,6 +17,8 @@ import com.pedropathing.ivy.Command;
 import org.firstinspires.ftc.teamcode.roboticsmain.SerpentsRobotHardware;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.interfaces.SerpentsTrajectory;
 
+// TODO: Review this and push it to master
+
 public class SerpentsTrajectoryLibrary
 {
     private Follower follower;
@@ -55,8 +57,8 @@ public class SerpentsTrajectoryLibrary
     // === Red Alliance ===
     class Red
     {
-        // NOTE: All classes here represent starting points on the field.
-        class Flower implements SerpentsTrajectory
+        // NOTE: ALL Path functions are meant to be used at your alliance's starting point during autonomous (path back to start to use more stuff)
+        class NearFlower implements SerpentsTrajectory
         {
             @Override
             public Path toScore() {
@@ -104,7 +106,7 @@ public class SerpentsTrajectoryLibrary
             }
         }
 
-        class Parking implements SerpentsTrajectory
+        class NearParking implements SerpentsTrajectory
         {
             @Override
             public Path toScore() {
