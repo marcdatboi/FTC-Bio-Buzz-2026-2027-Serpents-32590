@@ -80,29 +80,31 @@ public class SerpentsTeleOp extends LinearOpMode
             // A - Intake (Forward)
             if (a_button && !pressedA)
             {
-                serpentsHardware.startIntakeSequence(-1.0, -1.0);
+                serpentsHardware.startIntakeSequence(-1.0, 1.0);
                 pressedA = true;
+            }
+
+            // Y - Intake (Reverse)
+            if (y_button && !pressedY) {
+                serpentsHardware.startIntakeSequence(1.0, -1.0);
+                pressedY = true;
             }
 
             // B - Outtake (Forward)
             if (b_button && !pressedB)
             {
-                serpentsHardware.startOuttakeSequence(1.0, -1.0);
+                serpentsHardware.startOuttakeSequence(1.0, 1.0);
                 pressedB = true;
             }
 
             // X - Outtake (Reverse)
             if (x_button && !pressedX)
             {
-                serpentsHardware.startOuttakeSequence(-0.5, 1.0);
+                serpentsHardware.startOuttakeSequence(-0.5, -1.0);
                 pressedX = true;
             }
 
-            // Y - Intake (Reverse)
-            if (y_button && !pressedY) {
-                serpentsHardware.startIntakeSequence(1.0, 1.0);
-                pressedY = true;
-            }
+
 
 
             // --- Bumpers ---

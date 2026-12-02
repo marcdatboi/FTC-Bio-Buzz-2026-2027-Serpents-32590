@@ -17,8 +17,6 @@ import com.pedropathing.ivy.Command;
 import org.firstinspires.ftc.teamcode.roboticsmain.SerpentsRobotHardware;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.interfaces.SerpentsTrajectory;
 
-// TODO: Review this and push it to master
-
 public class SerpentsTrajectoryLibrary
 {
     private Follower follower;
