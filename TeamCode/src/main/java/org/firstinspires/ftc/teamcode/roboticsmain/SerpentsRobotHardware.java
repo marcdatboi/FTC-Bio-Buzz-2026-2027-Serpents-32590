@@ -30,6 +30,10 @@ public class SerpentsRobotHardware {
     private CRServo[] conveyorServos;
     private Servo gapServo;
 
+    // Arm
+    private Servo upperArmServo;
+    private Servo lowerArmServo;
+
     // Misc
     private HardwareMap hwMap;
     private Telemetry telemetry;
@@ -89,11 +93,13 @@ public class SerpentsRobotHardware {
 
         // --- Servos ---
         // NOTE: moving servo pos to '1.0' moves servo COUNTER-CLOCKWISE
-        this.conveyorServo1 = hwMap.get(CRServo.class, "conveyorServoRight"); // Port E0
-        this.conveyorServo2 = hwMap.get(CRServo.class, "conveyorServoLeft"); // Port E1
-        this.conveyorServos = new CRServo[]{this.conveyorServo1, this.conveyorServo2};
-
+        this.conveyorServo1 = hwMap.get(CRServo.class, "conveyorServoRight"); // Port E5
+        this.conveyorServo2 = hwMap.get(CRServo.class, "conveyorServoLeft"); // Port E0
         this.gapServo = hwMap.get(Servo.class, "gapServo"); // Port E2
+        this.upperArmServo = hwMap.get(Servo.class, "upperArmServo"); // E1
+        this.lowerArmServo = hwMap.get(Servo.class, "lowerArmServo"); // E3
+
+        this.conveyorServos = new CRServo[]{this.conveyorServo1, this.conveyorServo2};
 
         this.isInitialized = true;
         telemetry.addLine("Hardware Initialized ^w^");
@@ -117,6 +123,8 @@ public class SerpentsRobotHardware {
         }
     }
 
+
+    // --- Motor Getters ---
     public DcMotor[] getAllMovementMotors() throws NullPointerException
     {
         /**
@@ -301,7 +309,7 @@ public class SerpentsRobotHardware {
     }
 
 
-    // --- Getters ---
+    // --- Servo Getters ---
     public CRServo[] getConveyorServos() throws NullPointerException
     {
         this.isInitialized();
@@ -309,4 +317,18 @@ public class SerpentsRobotHardware {
     }
 
     public Servo getGapServo() { return this.gapServo; }
+
+    public Servo getLowerArmServo() throws NullPointerException
+    {
+        telemetry.addLine("getLowerArmServo() >> Attempting to retrieve lower arm servo object...");
+        this.isInitialized();
+        return this.lowerArmServo;
+    }
+
+    public Servo getUpperArmServo() throws NullPointerException
+    {
+        telemetry.addLine("getUpperArmServo() >> Attempting to retrieve upper arm servo object...");
+        this.isInitialized();
+        return this.upperArmServo;
+    }
 }

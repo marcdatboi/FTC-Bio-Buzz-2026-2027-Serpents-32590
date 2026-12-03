@@ -25,6 +25,9 @@ public class SerpentsTeleOp extends LinearOpMode
         serpentsHardware = new SerpentsRobotHardware(hardwareMap, telemetry);
         serpentsHardware.initialize();
 
+        // Servo
+        serpentsHardware.getUpperArmServo().setPosition(0.4);
+
         // Buttons Buffers
         boolean pressedA = false;
         boolean pressedB = false;
@@ -105,8 +108,6 @@ public class SerpentsTeleOp extends LinearOpMode
             }
 
 
-
-
             // --- Bumpers ---
             if (increaseBumper && !pressedRightBumper && canPressRightBumper) { // Right Bumper - Pollen
                 // last config: 0.7
@@ -124,8 +125,7 @@ public class SerpentsTeleOp extends LinearOpMode
                 leftBumperTimer.reset();
             }
 
-
-            // --- Update Everything at the end of the Loop ---
+            // Mecanum Drive
             double[] mecanumPowers = serpentsMecanumDrive.calculateMecanumPowers(drive, strafe, turn);
             serpentsHardware.setMotorPowers(mecanumPowers); // Set mecanum powers
             serpentsHardware.stopIntakeSequence();
