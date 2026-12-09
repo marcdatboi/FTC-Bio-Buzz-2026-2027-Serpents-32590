@@ -39,36 +39,28 @@ public class SerpentsTrajectoryLibrary
         this.hardware = hardware;
         this.logger = logger;
         this.initialAutonomousDelay = initialAutonomousDelayMilliseconds;
-
-        // Check for null pointers prior to use
-        if (
-            this.follower == null ||
-            this.hardware == null ||
-            this.logger == null
-        ) {
-            throw new NullPointerException("SerpentsAutonomousHelper() >> One or more parameters are null!");
-        }
-
     }
 
 
     // === Red Alliance ===
-    class Red
+    public class Red
     {
         // NOTE: ALL Path functions are meant to be used at your alliance's starting point during autonomous (path back to start to use more stuff)
-        class NearFlower implements SerpentsTrajectory
+        public class NearFlower implements SerpentsTrajectory
         {
             @Override
             public Path toScore()
             {
                 return Paths.curve(
-                        SerpentsMathHelper.redStartingPositionNearFlower,
-                        SerpentsMathHelper.redControlPoint3,
-                        SerpentsMathHelper.redControlPoint4,
-                        SerpentsMathHelper.redShootingPositionSouth
+                        SerpentsCoordinates.RedAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring2,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring3,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring4,
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth
                 ).linear(
-                        SerpentsMathHelper.redStartingPositionNearFlower,
-                        SerpentsMathHelper.redShootingPositionSouth
+                        SerpentsCoordinates.RedAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth
                 );
             }
 
@@ -76,13 +68,22 @@ public class SerpentsTrajectoryLibrary
             public Path toParking()
             {
                 return Paths.curve(
-                        SerpentsMathHelper.redShootingPositionSouth,
-                        SerpentsMathHelper.redControlPoint5,
-                        SerpentsMathHelper.redControlPoint6,
-                        SerpentsMathHelper.redParkingPosition
+
+                        // Path from scoring pos
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring2,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring3,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring4,
+                        SerpentsCoordinates.RedAlliance.Starting.leftOfFlower,
+
+                        // Go to parking
+                        SerpentsCoordinates.RedAlliance.Starting.ToParking.upperParking1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToParking.upperParking2,
+                        SerpentsCoordinates.RedAlliance.Parking.upperParking
                 ).linear(
-                        SerpentsMathHelper.redShootingPositionSouth,
-                        SerpentsMathHelper.redParkingPosition
+                        SerpentsCoordinates.RedAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.RedAlliance.Parking.upperParking
                 );
             }
 
@@ -95,7 +96,6 @@ public class SerpentsTrajectoryLibrary
 
                         follow(follower, toScore()),
                         instant(() -> hardware.startOuttakeSequence(0.8, 0.0)), // Ramp outtake
-//                      instant(() -> hardware.setGapServoPosition(0.0)),
                         waitMs(3000),
                         instant(() -> hardware.startOuttakeSequence(0.7, -1.0)), // Shoot pollen
                         waitMs(3000),
@@ -105,18 +105,21 @@ public class SerpentsTrajectoryLibrary
             }
         }
 
-        class NearParking implements SerpentsTrajectory
+        public class NearParking implements SerpentsTrajectory
         {
             @Override
             public Path toScore() {
                 return curve(
-                        SerpentsMathHelper.redStartingPositionNearParking,
-                        SerpentsMathHelper.redControlPoint1,
-                        SerpentsMathHelper.redControlPoint2,
-                        SerpentsMathHelper.redShootingPositionSouth
+
+                        SerpentsCoordinates.RedAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring2,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring3,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring4,
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth
                 ).linear(
-                        SerpentsMathHelper.redStartingPositionNearParking,
-                        SerpentsMathHelper.redShootingPositionSouth
+                        SerpentsCoordinates.RedAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth
                 );
             }
 
@@ -124,13 +127,22 @@ public class SerpentsTrajectoryLibrary
             public Path toParking()
             {
                 return Paths.curve(
-                        SerpentsMathHelper.redShootingPositionSouth,
-                        SerpentsMathHelper.redControlPoint5,
-                        SerpentsMathHelper.redControlPoint6,
-                        SerpentsMathHelper.redParkingPosition
+
+                        // Path Back to starting
+                        SerpentsCoordinates.RedAlliance.Scoring.scoringSouth,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring2,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring3,
+                        SerpentsCoordinates.RedAlliance.Starting.ToScoring.southScoring4,
+                        SerpentsCoordinates.RedAlliance.Starting.rightOfParking,
+
+                        // Go to Parking
+                        SerpentsCoordinates.RedAlliance.Starting.ToParking.upperParking1,
+                        SerpentsCoordinates.RedAlliance.Starting.ToParking.upperParking2,
+                        SerpentsCoordinates.RedAlliance.Parking.upperParking
                 ).linear(
-                        SerpentsMathHelper.redShootingPositionSouth,
-                        SerpentsMathHelper.redParkingPosition
+                        SerpentsCoordinates.RedAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.RedAlliance.Parking.upperParking
                 );
             }
 
@@ -143,7 +155,6 @@ public class SerpentsTrajectoryLibrary
 
                         follow(follower, toScore()),
                         instant(() -> hardware.startOuttakeSequence(0.8, 0.0)), // Ramp outtake
-//                      instant(() -> hardware.setGapServoPosition(0.0)),
                         waitMs(3000),
                         instant(() -> hardware.startOuttakeSequence(0.7, -1.0)), // Shoot pollen
                         waitMs(3000),
@@ -156,21 +167,24 @@ public class SerpentsTrajectoryLibrary
 
 
     // === Blue Alliance ===
-    class Blue
+    public class Blue
     {
-        class Flower implements SerpentsTrajectory
+        // NOTE: ALL Path functions are meant to be used at your alliance's starting point during autonomous (path back to start to use more stuff)
+        public class NearFlower implements SerpentsTrajectory
         {
             @Override
             public Path toScore()
             {
                 return Paths.curve(
-                        SerpentsMathHelper.blueStartingPositionNearFlower,
-                        SerpentsMathHelper.blueControlPoint3,
-                        SerpentsMathHelper.blueControlPoint4,
-                        SerpentsMathHelper.blueShootingPositionNorth
+                        SerpentsCoordinates.BlueAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring2,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring3,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring4,
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth
                 ).linear(
-                        SerpentsMathHelper.blueStartingPositionNearFlower,
-                        SerpentsMathHelper.blueShootingPositionNorth
+                        SerpentsCoordinates.BlueAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth
                 );
             }
 
@@ -178,63 +192,22 @@ public class SerpentsTrajectoryLibrary
             public Path toParking()
             {
                 return Paths.curve(
-                        SerpentsMathHelper.blueShootingPositionNorth,
-                        SerpentsMathHelper.blueControlPoint5,
-                        SerpentsMathHelper.blueControlPoint6,
-                        SerpentsMathHelper.blueParkingPosition
+
+                        // Path from scoring pos
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring2,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring3,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring4,
+                        SerpentsCoordinates.BlueAlliance.Starting.leftOfFlower,
+
+                        // Go to parking
+                        SerpentsCoordinates.BlueAlliance.Starting.ToParking.upperParking1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToParking.upperParking2,
+                        SerpentsCoordinates.BlueAlliance.Parking.upperParking
                 ).linear(
-                        SerpentsMathHelper.blueShootingPositionNorth,
-                        SerpentsMathHelper.blueParkingPosition
-                );
-            }
-
-            @Override
-            public Command autoRoutine()
-            {
-                return sequential
-                (
-                        waitMs(initialAutonomousDelay), // Delay before start
-                        instant(() -> hardware.setGapServoPosition(0.0)),
-
-                        follow(follower, toScore()),
-                        instant(() -> hardware.startOuttakeSequence(0.8, 0.0)), // Ramp outtake 4 pollen
-//                      instant(() -> hardware.setGapServoPosition(0.0)),
-                        waitMs(3000),
-                        instant(() -> hardware.startOuttakeSequence(0.7, -1.0)), // Shoot pollen
-                        waitMs(3000),
-                        instant(() -> hardware.stopOuttakeSequence()),
-                        follow(follower, toParking())
-                );
-            }
-        }
-
-        class Parking implements SerpentsTrajectory
-        {
-            @Override
-            public Path toScore()
-            {
-                return Paths.curve(
-                        SerpentsMathHelper.blueStartingPositionNearParking,
-                        SerpentsMathHelper.blueControlPoint1,
-                        SerpentsMathHelper.blueControlPoint2,
-                        SerpentsMathHelper.blueShootingPositionNorth
-                ).linear(
-                        SerpentsMathHelper.blueStartingPositionNearParking,
-                        SerpentsMathHelper.blueShootingPositionNorth
-                );
-            }
-
-            @Override
-            public Path toParking()
-            {
-                return Paths.curve(
-                        SerpentsMathHelper.blueShootingPositionNorth,
-                        SerpentsMathHelper.blueControlPoint5,
-                        SerpentsMathHelper.blueControlPoint6,
-                        SerpentsMathHelper.blueParkingPosition
-                ).linear(
-                        SerpentsMathHelper.blueShootingPositionNorth,
-                        SerpentsMathHelper.blueParkingPosition
+                        SerpentsCoordinates.BlueAlliance.Starting.leftOfFlower,
+                        SerpentsCoordinates.BlueAlliance.Parking.upperParking
                 );
             }
 
@@ -247,7 +220,65 @@ public class SerpentsTrajectoryLibrary
 
                         follow(follower, toScore()),
                         instant(() -> hardware.startOuttakeSequence(0.8, 0.0)), // Ramp outtake
-//                      instant(() -> hardware.setGapServoPosition(0.0)), // Adjust for pollen
+                        waitMs(3000),
+                        instant(() -> hardware.startOuttakeSequence(0.7, -1.0)), // Shoot pollen
+                        waitMs(3000),
+                        instant(() -> hardware.stopOuttakeSequence()),
+                        follow(follower, toParking())
+                );
+            }
+        }
+
+        public class NearParking implements SerpentsTrajectory
+        {
+            @Override
+            public Path toScore() {
+                return curve(
+
+                        SerpentsCoordinates.BlueAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring2,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring3,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring4,
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth
+                ).linear(
+                        SerpentsCoordinates.BlueAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth
+                );
+            }
+
+            @Override
+            public Path toParking()
+            {
+                return Paths.curve(
+
+                        // Path Back to starting
+                        SerpentsCoordinates.BlueAlliance.Scoring.scoringNorth,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring2,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring3,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToScoring.northScoring4,
+                        SerpentsCoordinates.BlueAlliance.Starting.rightOfParking,
+
+                        // Go to Parking
+                        SerpentsCoordinates.BlueAlliance.Starting.ToParking.upperParking1,
+                        SerpentsCoordinates.BlueAlliance.Starting.ToParking.upperParking2,
+                        SerpentsCoordinates.BlueAlliance.Parking.upperParking
+                ).linear(
+                        SerpentsCoordinates.BlueAlliance.Starting.rightOfParking,
+                        SerpentsCoordinates.BlueAlliance.Parking.upperParking
+                );
+            }
+
+            @Override
+            public Command autoRoutine()
+            {
+                return sequential(
+                        waitMs(initialAutonomousDelay), // Delay before start
+                        instant(() -> hardware.setGapServoPosition(0.0)),
+
+                        follow(follower, toScore()),
+                        instant(() -> hardware.startOuttakeSequence(0.8, 0.0)), // Ramp outtake
                         waitMs(3000),
                         instant(() -> hardware.startOuttakeSequence(0.7, -1.0)), // Shoot pollen
                         waitMs(3000),

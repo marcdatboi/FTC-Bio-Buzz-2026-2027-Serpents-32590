@@ -33,7 +33,9 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.roboticsmain.SerpentsRobotHardware;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsCoordinates;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsMathHelper;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsTrajectoryLibrary;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.TelemetryLogger;
 
 @Autonomous(name = "BlueAutonomousNearParking")
@@ -44,6 +46,11 @@ public class SerpentsBlueAutonomousNearParking extends LinearOpMode
     private TelemetryLogger logger;
     private SerpentsRobotHardware hardware;
 
+    // Trajectory Library
+    private SerpentsTrajectoryLibrary trajLib;
+    private SerpentsTrajectoryLibrary.Blue currentAlliance;
+    private SerpentsTrajectoryLibrary.Blue.NearParking nearParking;
+
     @Override
     public void runOpMode()
     {
@@ -52,8 +59,14 @@ public class SerpentsBlueAutonomousNearParking extends LinearOpMode
         this.follower = Constants.create(hardwareMap);
         this.logger = new TelemetryLogger(this.follower, telemetry);
         this.hardware = new SerpentsRobotHardware(hardwareMap, telemetry);
+
+        // Trajectory library
+        this.trajLib = new SerpentsTrajectoryLibrary(this.follower, this.hardware, this.logger, 0.0);
+        this.currentAlliance = this.trajLib.new Blue();
+        this.nearParking = this.currentAlliance.new NearParking();
+
         this.hardware.initialize();
-        this.follower.setPose(SerpentsMathHelper.blueStartingPositionNearParking);
+        this.follower.setPose(SerpentsCoordinates.BlueAlliance.Starting.rightOfParking);
 
         while (!isStarted() && !isStopRequested())
         {
@@ -64,7 +77,7 @@ public class SerpentsBlueAutonomousNearParking extends LinearOpMode
         }
 
         // Scheduling Routines
-        schedule(this.autoRoutine());
+        schedule(this.nearParking.autoRoutine());
 
 
 //      --- Wait For Start ---
@@ -81,48 +94,5 @@ public class SerpentsBlueAutonomousNearParking extends LinearOpMode
             this.logger.displayCurrentPosition();
             telemetry.update();
         }
-    }
-
-
-    // --- Routines ---
-    private Command autoRoutine() // use in the 'schedule()' function
-    {
-        return sequential(
-                follow(follower, toScore()),
-                instant(() -> hardware.startOuttakeSequence(0.7, 0.0)), // Ramp outtake
-                waitMs(3000),
-                instant(() -> hardware.setConveyorMotorPower(-1.0)),
-                instant(() -> hardware.startOuttakeSequence(0.65, -1.0)), // Shoot pollen
-                waitMs(3000),
-                instant(() -> hardware.stopOuttakeSequence()),
-                follow(follower, toParking())
-        );
-    }
-
-
-    // --- PATHING ---
-    private Path toScore() {
-        return Paths.curve(
-                SerpentsMathHelper.blueStartingPositionNearParking,
-                SerpentsMathHelper.blueControlPoint1,
-                SerpentsMathHelper.blueControlPoint2,
-                SerpentsMathHelper.blueShootingPositionNorth
-        ).linear(
-                SerpentsMathHelper.blueStartingPositionNearParking,
-                SerpentsMathHelper.blueShootingPositionNorth
-        );
-    }
-
-    private Path toParking()
-    {
-        return Paths.curve(
-                SerpentsMathHelper.blueShootingPositionNorth,
-                SerpentsMathHelper.blueControlPoint5,
-                SerpentsMathHelper.blueControlPoint6,
-                SerpentsMathHelper.blueParkingPosition
-        ).linear(
-                SerpentsMathHelper.blueShootingPositionNorth,
-                SerpentsMathHelper.blueParkingPosition
-        );
     }
 }

@@ -28,11 +28,11 @@ public class SerpentsRobotHardware {
     // Servos
     private CRServo conveyorServo1, conveyorServo2;
     private CRServo[] conveyorServos;
-    private Servo gapServo;
+    private Servo gapServo; //
 
     // Arm
-    private Servo upperArmServo;
-    private Servo lowerArmServo;
+    private Servo upperArmServo; //
+    private Servo lowerArmServo; //
 
     // Misc
     private HardwareMap hwMap;
@@ -307,6 +307,24 @@ public class SerpentsRobotHardware {
         isInitialized();
         this.gapServo.setPosition(position);
     }
+
+    public void resetServoPositions() throws NullPointerException {
+        isInitialized();
+        this.gapServo.setPosition(0.5);
+        this.lowerArmServo.setPosition(0.0);
+        this.upperArmServo.setPosition(0.0);
+    }
+
+    // TODO: Get the exact values for pollen and nectar
+//    public void lowerArm() throws NullPointerException {
+//        this.isInitialized();
+//        this.lowerArmServo.setPosition(0.7);
+//    }
+//
+//    public void raiseArm() throws NullPointerException {
+//        this.isInitialized();
+//        this.lowerArmServo.setPosition(0.0);
+//    }
 
 
     // --- Servo Getters ---

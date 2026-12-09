@@ -15,18 +15,13 @@ public class SerpentsTeleOp extends LinearOpMode
 {
     SerpentsRobotHardware serpentsHardware;
     SerpentsMecanumDrive serpentsMecanumDrive;
-    ElapsedTime timer;
 
 
     // === Initialize Hardware ===
     public void runOpMode()
     {
-        timer = new ElapsedTime();
         serpentsHardware = new SerpentsRobotHardware(hardwareMap, telemetry);
         serpentsHardware.initialize();
-
-        // Servo
-        serpentsHardware.getUpperArmServo().setPosition(0.4);
 
         // Buttons Buffers
         boolean pressedA = false;
@@ -36,6 +31,8 @@ public class SerpentsTeleOp extends LinearOpMode
 
         boolean pressedRightBumper = false;
         boolean pressedLeftBumper = false;
+
+        boolean pressedLeftTrigger = false;
 
         // Cooldown for bumpers
         ElapsedTime rightBumperTimer = new ElapsedTime();
@@ -49,7 +46,7 @@ public class SerpentsTeleOp extends LinearOpMode
 
         // Wait until play button is pressed
         waitForStart();
-        serpentsHardware.setGapServoPosition(0.0);
+        serpentsHardware.resetServoPositions();
 
 
 
@@ -110,16 +107,17 @@ public class SerpentsTeleOp extends LinearOpMode
 
             // --- Bumpers ---
             if (increaseBumper && !pressedRightBumper && canPressRightBumper) { // Right Bumper - Pollen
-                // last config: 0.7
-                serpentsHardware.setGapServoPosition(0.0);
+
+                serpentsHardware.setGapServoPosition(
+                        Range.clip(serpentsHardware.getGapServo().getPosition() + 0.1, 0.0, 1.0)
+                );
                 canPressRightBumper = false;
                 pressedRightBumper = true;
                 rightBumperTimer.reset();
             }
 
             if (decreaseBumper && !pressedLeftBumper && canPressLeftBumper) { // Left Bumper - Nectar
-                // last config: 1.0
-                serpentsHardware.setGapServoPosition(0.27);
+                serpentsHardware.setGapServoPosition(0.5);
                 canPressLeftBumper = false;
                 pressedLeftBumper = true;
                 leftBumperTimer.reset();

@@ -39,8 +39,11 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import org.firstinspires.ftc.teamcode.roboticsmain.SerpentsRobotHardware;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsCoordinates;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsMathHelper;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsTrajectoryLibrary;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.TelemetryLogger;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.interfaces.SerpentsTrajectory;
 
 import java.nio.channels.spi.SelectorProvider;
 
@@ -51,7 +54,12 @@ public class SerpentsBlueAutonomousNearFlower extends LinearOpMode
     private PoseFactory p;
     private TelemetryLogger logger;
     private SerpentsRobotHardware hardware;
-    private ElapsedTime outtakeTimer;
+
+    // Trajectory Library
+    private SerpentsTrajectoryLibrary trajLib;
+    private SerpentsTrajectoryLibrary.Blue currentAlliance;
+    private SerpentsTrajectoryLibrary.Blue.NearFlower nearFlower;
+
 
     @Override
     public void runOpMode()
@@ -61,9 +69,14 @@ public class SerpentsBlueAutonomousNearFlower extends LinearOpMode
         this.follower = Constants.create(hardwareMap);
         this.logger = new TelemetryLogger(this.follower, telemetry);
         this.hardware = new SerpentsRobotHardware(hardwareMap, telemetry);
+
+        // Trajectory library
+        this.trajLib = new SerpentsTrajectoryLibrary(this.follower, this.hardware, this.logger, 0.0);
+        this.currentAlliance = this.trajLib.new Blue();
+        this.nearFlower = this.currentAlliance.new NearFlower();
+
         this.hardware.initialize();
-        this.outtakeTimer = new ElapsedTime();
-        this.follower.setPose(SerpentsMathHelper.blueStartingPositionNearFlower);
+        this.follower.setPose(SerpentsCoordinates.BlueAlliance.Starting.leftOfFlower);
 
         while (!isStarted() && !isStopRequested())
         {
@@ -74,13 +87,12 @@ public class SerpentsBlueAutonomousNearFlower extends LinearOpMode
         }
 
         // Scheduling Routines
-        schedule(this.autoRoutine());
+        schedule(this.nearFlower.autoRoutine());
 
 
 //      --- Wait For Start ---
         waitForStart();
         hardware.setGapServoPosition(0.0); // Reset Position
-        sleep(13000);
 
         while (opModeIsActive() && !isStopRequested())
         {
@@ -91,49 +103,5 @@ public class SerpentsBlueAutonomousNearFlower extends LinearOpMode
             this.logger.displayCurrentPosition();
             telemetry.update();
         }
-    }
-
-
-    // --- Routines ---
-    private Command autoRoutine() // use in the 'schedule()' function
-    {
-        return sequential
-        (
-                follow(follower, toScore()),
-                instant(() -> hardware.startOuttakeSequence(0.7, 0.0)), // Ramp outtake 4 pollen
-                waitMs(3000),
-                instant(() -> hardware.setConveyorMotorPower(-1.0)),
-                instant(() -> hardware.startOuttakeSequence(0.65, -1.0)), // Shoot pollen
-                waitMs(3000),
-                instant(() -> hardware.stopOuttakeSequence()),
-                follow(follower, toParking())
-        );
-    }
-
-
-    // --- PATHING ---
-    private Path toScore() {
-        return Paths.curve(
-                SerpentsMathHelper.blueStartingPositionNearFlower,
-                SerpentsMathHelper.blueControlPoint3,
-                SerpentsMathHelper.blueControlPoint4,
-                SerpentsMathHelper.blueShootingPositionNorth
-        ).linear(
-                SerpentsMathHelper.blueStartingPositionNearFlower,
-                SerpentsMathHelper.blueShootingPositionNorth
-        );
-    }
-
-    private Path toParking()
-    {
-        return Paths.curve(
-                SerpentsMathHelper.blueShootingPositionNorth,
-                SerpentsMathHelper.blueControlPoint5,
-                SerpentsMathHelper.blueControlPoint6,
-                SerpentsMathHelper.blueParkingPosition
-        ).linear(
-                SerpentsMathHelper.blueShootingPositionNorth,
-                SerpentsMathHelper.blueParkingPosition
-        );
     }
 }
