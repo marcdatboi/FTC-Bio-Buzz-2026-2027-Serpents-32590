@@ -39,6 +39,17 @@ public class SerpentsRobotHardware {
     private Telemetry telemetry;
 
 
+    // Gamepad state tracking
+    public boolean hasPressedA = false, hasPressedB = false, hasPressedX = false, hasPressedY = false;
+    public boolean hasPressedLeftTrigger = false, hasPressedRightTrigger = false;
+    public boolean hasPressedLeftBumper = false, hasPressedRightBumper = false;
+
+    public boolean canPressLeftBumper = true;
+    public boolean canPressRightBumper = true;
+    public ElapsedTime leftBumperTimer;
+    public ElapsedTime rightBumperTimer;
+
+
     // === Constructor ===
     public SerpentsRobotHardware(HardwareMap inputHwMap, Telemetry inputTelemetry) {
         this.hwMap = inputHwMap;
@@ -100,6 +111,10 @@ public class SerpentsRobotHardware {
         this.lowerArmServo = hwMap.get(Servo.class, "lowerArmServo"); // E3
 
         this.conveyorServos = new CRServo[]{this.conveyorServo1, this.conveyorServo2};
+
+        // Timers
+        this.leftBumperTimer = new ElapsedTime();
+        this.rightBumperTimer = new ElapsedTime();
 
         this.isInitialized = true;
         telemetry.addLine("Hardware Initialized ^w^");

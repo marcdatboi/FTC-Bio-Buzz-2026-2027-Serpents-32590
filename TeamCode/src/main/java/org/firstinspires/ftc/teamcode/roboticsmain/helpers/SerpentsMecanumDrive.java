@@ -13,6 +13,7 @@ public class SerpentsMecanumDrive
 {
     private DcMotor[] allMotors;
     private Telemetry telemetry;
+    private boolean isHalfSpeed;
 
 
     // === Constructor ===
@@ -20,6 +21,7 @@ public class SerpentsMecanumDrive
     {
         this.allMotors = driveTrainMotors;
         this.telemetry = telemetry;
+        this.isHalfSpeed = false;
     }
 
     /**
@@ -50,12 +52,22 @@ public class SerpentsMecanumDrive
             backRight  /= max;
         }
 
+        if (isHalfSpeed) { // Set to 0.0 to avoid zero division error or negative nums, idk :/
+            frontLeft = (frontLeft <= 0.0) ? 0.0 : frontLeft / 2;
+            backLeft = (frontLeft <= 0.0) ? 0.0 : backLeft / 2;
+            frontRight = (frontLeft <= 0.0) ? 0.0 : frontRight / 2;
+            backRight = (frontLeft <= 0.0) ? 0.0 : backRight / 2;
+        }
+
         telemetry.addData("FL", frontLeft);
         telemetry.addData("BL", backLeft);
         telemetry.addData("FR", frontRight);
         telemetry.addData("BR", backRight);
+        telemetry.addData("IsHalfSpeed?", this.isHalfSpeed);
 
         // Returned in the requested order: frontRight, backRight, frontLeft, backLeft
         return new double[] { frontRight, backRight, frontLeft, backLeft };
     }
+
+    public void toggleSlowMode() { this.isHalfSpeed = !isHalfSpeed; }
 }
