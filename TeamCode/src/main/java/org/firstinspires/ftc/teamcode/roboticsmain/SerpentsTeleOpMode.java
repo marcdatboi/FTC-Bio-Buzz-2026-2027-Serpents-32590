@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsMecanumDrive;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 @TeleOp(name = "SerpentsTeleOpMode", group = "OpMode")
 public class SerpentsTeleOpMode extends LinearOpMode {
@@ -15,11 +16,13 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     boolean risingEdgeA, risingEdgeB, risingEdgeX, risingEdgeY;
     boolean risingEdgeLeftTrigger, risingEdgeRightTrigger;
     boolean risingEdgeLeftBumper, risingEdgeRightBumper;
+    boolean risingEdgeDpadUp, risingEdgeDpadDown;
 
     // Button Mappings
     boolean buttonA, buttonB, buttonX, buttonY;
     boolean leftTrigger, rightTrigger;
     boolean leftBumper, rightBumper;
+    boolean upDpad, downDpad;
     double leftStickY, rightStickX, leftStickX;
 
     // Hardware & Helpers
@@ -27,7 +30,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     SerpentsMecanumDrive drivetrain;
 
     // Button Mappings
-    Map<Boolean, Runnable> buttonMappings;
+    Map<BooleanSupplier, Runnable> buttonMappings;
 
     @Override
     public void runOpMode()
@@ -37,9 +40,11 @@ public class SerpentsTeleOpMode extends LinearOpMode {
 
         drivetrain = new SerpentsMecanumDrive(telemetry, this.hardware.getAllMovementMotors());
         buttonMappings = new HashMap<>();
+        enableMappings();
 
         waitForStart();
-        enableMappings();
+        hardware.resetServoPosition();
+
         while (opModeIsActive() && !isStopRequested())
         {
             resetTemp();
@@ -60,7 +65,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
      * @param buttonState The boolean condition to check (e.g., buttonA, risingEdgeB)
      * @param action      The Runnable lambda to execute when buttonState is true
      */
-    void bindTo(boolean buttonState, Runnable action) {
+    void bindTo(BooleanSupplier buttonState, Runnable action) {
         buttonMappings.put(buttonState, action);
     }
 
@@ -69,8 +74,8 @@ public class SerpentsTeleOpMode extends LinearOpMode {
      * for any entry whose boolean key is true.
      */
     void executeMappings() {
-        for (Map.Entry<Boolean, Runnable> entry : buttonMappings.entrySet()) {
-            if (entry.getKey()) {
+        for (Map.Entry<BooleanSupplier, Runnable> entry : buttonMappings.entrySet()) {
+            if (entry.getKey().getAsBoolean()) {
                 entry.getValue().run();
             }
         }
@@ -79,48 +84,70 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     // Responsible for binding everything to their respective buttons :>
     void enableMappings() {
         // A - Intake (Forward)
-        bindTo(risingEdgeA, () -> {
+        bindTo(() -> risingEdgeA, () -> {
+            hardware.hasPressedA = true;
             hardware.startIntakeSequence(-1.0, 1.0);
         });
 
         // Left Trigger - Outtake (Forward + Weak)
-        bindTo(risingEdgeLeftTrigger, () -> {
+        bindTo(() -> risingEdgeLeftTrigger, () -> {
             hardware.startOuttakeSequence(0.6, 1.0);
+            hardware.hasPressedLeftTrigger = true;
         });
 
         // Right Trigger - Outtake (Forward + Strong)
-        bindTo(risingEdgeRightTrigger, () -> {
+        bindTo(() -> risingEdgeRightTrigger, () -> {
             hardware.startOuttakeSequence(1.0, 1.0);
+            hardware.hasPressedRightTrigger = true;
         });
 
         // X - Outtake (Reverse)
-        bindTo(risingEdgeX, () -> {
-            hardware.startOuttakeSequence(-0.5, -1.0);
+        bindTo(() -> risingEdgeX, () -> {
+            hardware.startOuttakeSequence(-0.7, -1.0);
+            hardware.hasPressedX = true;
         });
 
         // Y - Intake (Reverse)
-        bindTo(risingEdgeY, () -> {
+        bindTo(() -> risingEdgeY, () -> {
             hardware.startIntakeSequence(1.0, -1.0);
+            hardware.hasPressedY = true;
         });
 
         // Left Bumper - Nectar
-        bindTo(risingEdgeLeftBumper, () -> {
-            hardware.setGapServoPosition(0.27);
+        bindTo(() -> risingEdgeLeftBumper, () -> {
+            hardware.setGapServoPosition(0.5);
             hardware.leftBumperTimer.reset();
+            hardware.hasPressedLeftBumper = true;
+            hardware.canPressLeftBumper = false;
         });
 
         // Right Bumper - Pollen
-        bindTo(risingEdgeRightBumper, () -> {
-            hardware.setGapServoPosition(0.0);
+        bindTo(() -> risingEdgeRightBumper, () -> {
+            hardware.setGapServoPosition(1.0);
             hardware.rightBumperTimer.reset();
+            hardware.hasPressedRightBumper = true;
+            hardware.canPressRightBumper = false;
         });
 
         // B - Start Slow mode
-        bindTo(risingEdgeB, () -> {
+        bindTo(() -> risingEdgeB, () -> {
             drivetrain.toggleSlowMode();
+            hardware.hasPressedB = true;
         });
 
+        // D-pad DOWN - Lowers Arm
+        bindTo(() -> risingEdgeDpadDown, () -> {
+            hardware.getUpperArmServo().setPosition(0.0);
+            hardware.getLowerArmServo().setPosition(0.0);
+            hardware.hasPressedDpadDown = true;
+        });
 
+        // D-pad UP - Raises Arm
+        bindTo(() -> risingEdgeDpadUp, () -> {
+            hardware.getUpperArmServo().setPosition(0.85);
+            hardware.getLowerArmServo().setPosition(1.0);
+            hardware.hasPressedDpadUp = true;
+        });
     }
 
     void resetTemp() {
@@ -133,6 +160,9 @@ public class SerpentsTeleOpMode extends LinearOpMode {
         rightTrigger = gamepad1.right_trigger >= 0.5;
         leftBumper = gamepad1.left_bumper;
         rightBumper = gamepad1.right_bumper;
+        upDpad = gamepad1.dpad_up;
+        downDpad = gamepad1.dpad_down;
+
 
         // Movement
         leftStickY = -gamepad1.left_stick_y;
@@ -148,22 +178,30 @@ public class SerpentsTeleOpMode extends LinearOpMode {
         risingEdgeRightTrigger = rightTrigger && !hardware.hasPressedRightTrigger;
         risingEdgeLeftBumper = leftBumper && !hardware.hasPressedLeftBumper && hardware.canPressLeftBumper;
         risingEdgeRightBumper = rightBumper && !hardware.hasPressedRightBumper && hardware.canPressRightBumper;
+        risingEdgeDpadUp = upDpad && !hardware.hasPressedDpadUp;
+        risingEdgeDpadDown = downDpad && !hardware.hasPressedDpadDown;
 
         // Store current state for next frame comparison
-        hardware.hasPressedA = buttonA;
-        hardware.hasPressedB = buttonB;
-        hardware.hasPressedX = buttonX;
-        hardware.hasPressedY = buttonY;
-        hardware.hasPressedLeftTrigger = leftTrigger;
-        hardware.hasPressedRightTrigger = rightTrigger;
-        hardware.hasPressedLeftBumper = leftBumper;
-        hardware.hasPressedRightBumper = rightBumper;
+        hardware.hasPressedA = false;
+        hardware.hasPressedB = false;
+        hardware.hasPressedX = false;
+        hardware.hasPressedY = false;
+        hardware.hasPressedLeftTrigger = false;
+        hardware.hasPressedRightTrigger = false;
+        hardware.hasPressedLeftBumper = false;
+        hardware.hasPressedRightBumper = false;
+        hardware.hasPressedDpadUp = false;
+        hardware.hasPressedDpadDown = false;
 
         // Right Bumper Cooldown
         if (!hardware.canPressRightBumper && hardware.rightBumperTimer.milliseconds() >= 500) { hardware.canPressRightBumper = true; }
 
         // Left Bumper Cooldown
         if (!hardware.canPressLeftBumper && hardware.leftBumperTimer.milliseconds() >= 500) { hardware.canPressLeftBumper = true; }
+
+        // Stop motors
+        hardware.stopOuttakeSequence();
+        hardware.stopIntakeSequence();
 
         // Telemetry stuff
         telemetry.update();

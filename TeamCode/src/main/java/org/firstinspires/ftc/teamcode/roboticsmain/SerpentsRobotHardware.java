@@ -21,7 +21,6 @@ public class SerpentsRobotHardware {
     private DcMotor frontRight, backRight, frontLeft, backLeft;
     private DcMotor outtakeMotor;
     private DcMotor conveyorMotor;
-    private DcMotor turretMotor;
     private DcMotor intakeMotor;
     private DcMotor[] allMotors;
 
@@ -43,6 +42,7 @@ public class SerpentsRobotHardware {
     public boolean hasPressedA = false, hasPressedB = false, hasPressedX = false, hasPressedY = false;
     public boolean hasPressedLeftTrigger = false, hasPressedRightTrigger = false;
     public boolean hasPressedLeftBumper = false, hasPressedRightBumper = false;
+    public boolean hasPressedDpadUp = false, hasPressedDpadDown = false;
 
     public boolean canPressLeftBumper = true;
     public boolean canPressRightBumper = true;
@@ -90,9 +90,6 @@ public class SerpentsRobotHardware {
         this.outtakeMotor = this.hwMap.get(DcMotor.class, "outtakeMotor"); // Port E2
         this.outtakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        this.turretMotor = this.hwMap.get(DcMotor.class, "turretMotor"); // Port E3
-        this.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
         // --- Movement Motors ---
@@ -317,10 +314,17 @@ public class SerpentsRobotHardware {
         this.conveyorServos[1].setPower(servoPowers[1]);
     }
 
-    public void setGapServoPosition(double position)
+    public void setGapServoPosition(double position) throws NullPointerException
     {
         isInitialized();
         this.gapServo.setPosition(position);
+    }
+
+    public void resetServoPosition() throws NullPointerException {
+        this.isInitialized();
+        this.gapServo.setPosition(0.5); //          NECTAR: 0.5 | POLLEN: 0.0
+        this.upperArmServo.setPosition(0.825); //   DOWN: 0.0 | UP: 0.85
+        this.lowerArmServo.setPosition(1.0); //     DOWN: 0.0 | UP: 1.0
     }
 
 

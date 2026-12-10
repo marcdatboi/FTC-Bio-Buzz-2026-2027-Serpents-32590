@@ -26,7 +26,7 @@ public class SerpentsTeleOp extends LinearOpMode
         serpentsHardware.initialize();
 
         // Servo
-        serpentsHardware.getUpperArmServo().setPosition(0.4);
+
 
         // Buttons Buffers
         boolean pressedA = false;
@@ -49,7 +49,7 @@ public class SerpentsTeleOp extends LinearOpMode
 
         // Wait until play button is pressed
         waitForStart();
-        serpentsHardware.setGapServoPosition(0.0);
+        serpentsHardware.resetServoPosition();
 
 
 
@@ -110,16 +110,14 @@ public class SerpentsTeleOp extends LinearOpMode
 
             // --- Bumpers ---
             if (increaseBumper && !pressedRightBumper && canPressRightBumper) { // Right Bumper - Pollen
-                // last config: 0.7
-                serpentsHardware.setGapServoPosition(0.0);
+                serpentsHardware.setGapServoPosition(1.0);
                 canPressRightBumper = false;
                 pressedRightBumper = true;
                 rightBumperTimer.reset();
             }
 
             if (decreaseBumper && !pressedLeftBumper && canPressLeftBumper) { // Left Bumper - Nectar
-                // last config: 1.0
-                serpentsHardware.setGapServoPosition(0.27);
+                serpentsHardware.setGapServoPosition(0.5);
                 canPressLeftBumper = false;
                 pressedLeftBumper = true;
                 leftBumperTimer.reset();
