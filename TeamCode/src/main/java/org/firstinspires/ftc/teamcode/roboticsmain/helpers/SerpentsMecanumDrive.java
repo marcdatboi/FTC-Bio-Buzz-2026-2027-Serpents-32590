@@ -53,10 +53,10 @@ public class SerpentsMecanumDrive
         }
 
         if (isHalfSpeed) { // Set to 0.0 to avoid zero division error or negative nums, idk :/
-            frontLeft = (frontLeft <= 0.0) ? 0.0 : frontLeft / 2;
-            backLeft = (frontLeft <= 0.0) ? 0.0 : backLeft / 2;
-            frontRight = (frontLeft <= 0.0) ? 0.0 : frontRight / 2;
-            backRight = (frontLeft <= 0.0) ? 0.0 : backRight / 2;
+            frontLeft = (frontLeft == 0.0) ? 0.0 : frontLeft / 2;
+            backLeft = (frontLeft == 0.0) ? 0.0 : backLeft / 2;
+            frontRight = (frontLeft == 0.0) ? 0.0 : frontRight / 2;
+            backRight = (frontLeft == 0.0) ? 0.0 : backRight / 2;
         }
 
         telemetry.addData("FL", frontLeft);

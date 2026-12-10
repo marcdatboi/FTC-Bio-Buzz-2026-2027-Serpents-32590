@@ -123,7 +123,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
 
         // Right Bumper - Pollen
         bindTo(() -> risingEdgeRightBumper, () -> {
-            hardware.setGapServoPosition(1.0);
+            hardware.setGapServoPosition(0.95);
             hardware.rightBumperTimer.reset();
             hardware.hasPressedRightBumper = true;
             hardware.canPressRightBumper = false;
@@ -137,15 +137,15 @@ public class SerpentsTeleOpMode extends LinearOpMode {
 
         // D-pad DOWN - Lowers Arm
         bindTo(() -> risingEdgeDpadDown, () -> {
-            hardware.getUpperArmServo().setPosition(0.0);
+            hardware.getUpperArmServo().setPosition(1.0);
             hardware.getLowerArmServo().setPosition(0.0);
             hardware.hasPressedDpadDown = true;
         });
 
         // D-pad UP - Raises Arm
         bindTo(() -> risingEdgeDpadUp, () -> {
-            hardware.getUpperArmServo().setPosition(0.85);
-            hardware.getLowerArmServo().setPosition(1.0);
+            hardware.getUpperArmServo().setPosition(0.75);
+            hardware.getLowerArmServo().setPosition(0.95);
             hardware.hasPressedDpadUp = true;
         });
     }

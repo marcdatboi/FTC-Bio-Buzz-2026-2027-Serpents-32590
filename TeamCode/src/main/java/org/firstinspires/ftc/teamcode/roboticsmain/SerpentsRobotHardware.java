@@ -97,6 +97,7 @@ public class SerpentsRobotHardware {
 
         // Mecanum Drive
         frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
         // --- Servos ---
@@ -106,8 +107,8 @@ public class SerpentsRobotHardware {
         this.gapServo = hwMap.get(Servo.class, "gapServo"); // Port E2
         this.upperArmServo = hwMap.get(Servo.class, "upperArmServo"); // E1
         this.lowerArmServo = hwMap.get(Servo.class, "lowerArmServo"); // E3
-
         this.conveyorServos = new CRServo[]{this.conveyorServo1, this.conveyorServo2};
+        this.upperArmServo.setDirection(Servo.Direction.REVERSE);
 
         // Timers
         this.leftBumperTimer = new ElapsedTime();
@@ -322,9 +323,9 @@ public class SerpentsRobotHardware {
 
     public void resetServoPosition() throws NullPointerException {
         this.isInitialized();
-        this.gapServo.setPosition(0.5); //          NECTAR: 0.5 | POLLEN: 0.0
-        this.upperArmServo.setPosition(0.825); //   DOWN: 0.0 | UP: 0.85
-        this.lowerArmServo.setPosition(1.0); //     DOWN: 0.0 | UP: 1.0
+        this.gapServo.setPosition(0.5); //        NECTAR: 0.5 | POLLEN: 0.0
+        this.upperArmServo.setPosition(0.75); //  DOWN: 0.0 | UP: 0.85
+        this.lowerArmServo.setPosition(0.95); //  DOWN: 0.0 | UP: 1.0
     }
 
 
