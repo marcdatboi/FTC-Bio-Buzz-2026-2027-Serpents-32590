@@ -18,7 +18,7 @@ public class HuskyLensHelper
     public static final int ID_YELLOW = 3;
 
     // HuskyLens device
-    private final HuskyLens huskyLens;
+    private HuskyLens huskyLens;
 
     // Color detection state
     private boolean redDetected = false;
@@ -28,6 +28,7 @@ public class HuskyLensHelper
     // More references
     private LinearOpMode opMode;
     private SerpentsRobotHardware robotHardware;
+    private HardwareMap hwMap;
 
     /**
      * Constructor
@@ -35,15 +36,17 @@ public class HuskyLensHelper
      * @param opModeRef Reference to the parent LinearOpMode for telemetry
      */
     public HuskyLensHelper(HardwareMap hwmap, LinearOpMode opModeRef, SerpentsRobotHardware robotHardware) {
-        this.huskyLens = hwmap.get(HuskyLens.class, "huskyLens");
         this.opMode = opModeRef;
         this.robotHardware = robotHardware;
+        this.hwMap = hwmap;
     }
 
     /**
      * Initializes the HuskyLens and sets it to COLOR_RECOGNITION mode.
      */
     public void init() {
+        this.huskyLens = this.hwMap.get(HuskyLens.class, "huskyLens");
+
         // Check communication with device
         if (!huskyLens.knock()) {
             opMode.telemetry.addData("HuskyLens", "Problem communicating with " + huskyLens.getDeviceName());
