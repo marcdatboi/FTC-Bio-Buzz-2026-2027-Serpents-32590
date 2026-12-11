@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsLEDLighting;
 
 public class SerpentsRobotHardware {
     /**
@@ -36,6 +37,7 @@ public class SerpentsRobotHardware {
     // Misc
     private HardwareMap hwMap;
     private Telemetry telemetry;
+    private SerpentsLEDLighting lighting;
 
 
     // Gamepad state tracking
@@ -113,6 +115,11 @@ public class SerpentsRobotHardware {
         // Timers
         this.leftBumperTimer = new ElapsedTime();
         this.rightBumperTimer = new ElapsedTime();
+
+
+        // --- Prism ---
+        this.lighting = new SerpentsLEDLighting(24, this.hwMap, this.telemetry);
+        this.lighting.init();
 
         this.isInitialized = true;
         telemetry.addLine("Hardware Initialized ^w^");

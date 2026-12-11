@@ -34,7 +34,7 @@ public class SerpentsLEDLighting
     private boolean isFadingIn;
     private boolean hasStarted;
 
-    public SerpentsLEDLighting(boolean isFlashEnabled, int ledAmount, HardwareMap hwMap, Telemetry tm) {
+    public SerpentsLEDLighting(int ledAmount, HardwareMap hwMap, Telemetry tm) {
         this.hwMap = hwMap;
         this.tm = tm;
         this.ledAmount = ledAmount;
@@ -48,7 +48,7 @@ public class SerpentsLEDLighting
     }
 
     public void init() {
-        prism = hwMap.get(GoBildaPrismDriver.class, "prism");
+        prism = hwMap.get(GoBildaPrismDriver.class, "prism"); // E3
         prism.clearAllAnimations();
 
         // Set up solid green from LED 0 to LED 23 (24 LEDs total)
