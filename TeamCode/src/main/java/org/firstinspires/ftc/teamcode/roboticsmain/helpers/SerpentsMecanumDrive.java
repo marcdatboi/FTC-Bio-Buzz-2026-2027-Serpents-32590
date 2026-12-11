@@ -14,6 +14,7 @@ public class SerpentsMecanumDrive
     private DcMotor[] allMotors;
     private Telemetry telemetry;
     private boolean isHalfSpeed;
+    private double flScale, frScale, blScale, brScale;
 
 
     // === Constructor ===
@@ -22,6 +23,13 @@ public class SerpentsMecanumDrive
         this.allMotors = driveTrainMotors;
         this.telemetry = telemetry;
         this.isHalfSpeed = false;
+
+        // Scaling
+        this.flScale = 0.8;
+        this.blScale = 0.8;
+
+        this.frScale = 1.00;
+        this.brScale = 1.00;
     }
 
     /**
@@ -34,10 +42,10 @@ public class SerpentsMecanumDrive
      */
     public double[] calculateMecanumPowers(double drive, double strafe, double turn) {
         // Kinematic equations for Mecanum drive
-        double frontLeft  = drive + strafe + turn;
-        double backLeft   = drive - strafe + turn;
-        double frontRight = drive - strafe - turn;
-        double backRight  = drive + strafe - turn;
+        double frontLeft  = (drive + strafe + turn) * this.flScale;
+        double backLeft   = (drive - strafe + turn) * this.blScale;
+        double frontRight = (drive - strafe - turn) * this.frScale;
+        double backRight  = (drive + strafe - turn) * this.brScale;
 
         // Normalize power values so no motor exceeds 1.0
         double max = Math.max(
