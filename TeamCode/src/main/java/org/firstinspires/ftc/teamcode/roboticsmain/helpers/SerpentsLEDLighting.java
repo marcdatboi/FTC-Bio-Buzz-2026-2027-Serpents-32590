@@ -23,7 +23,10 @@ public class SerpentsLEDLighting
     private Telemetry tm;
     private int ledAmount;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-    private final PrismAnimations.Solid color = new PrismAnimations.Solid(Color.GREEN);
+    private final PrismAnimations.SineWave green = new PrismAnimations.SineWave(
+            Color.GREEN,
+            Color.TRANSPARENT
+    );
 
     // Time Metrics & Values
     private ElapsedTime durationTimer;
@@ -39,6 +42,8 @@ public class SerpentsLEDLighting
         this.tm = tm;
         this.ledAmount = ledAmount;
         this.currentBrightness = 0;
+
+        // Fading Stuff
         this.fadeDurationMilliseconds = 500.0f;
         this.updateAfterMilliseconds = 10.0f;
         this.isFadingIn = true;
@@ -52,9 +57,9 @@ public class SerpentsLEDLighting
         prism.clearAllAnimations();
 
         // Set up solid green from LED 0 to LED 23 (24 LEDs total)
-        this.color.setStartIndex(0);
-        this.color.setStopIndex(this.ledAmount - 1);
-        prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.color);
+        this.green.setStartIndex(0);
+        this.green.setStopIndex(this.ledAmount - 1);
+        prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.green);
     }
 
     public void enableFlash() {
@@ -75,8 +80,8 @@ public class SerpentsLEDLighting
             ) {
                 this.updateTimer.reset(); // Reset to refresh cooldown
                 this.currentBrightness = Range.clip(this.currentBrightness + 10, 0, 100);
-                this.color.setBrightness(this.currentBrightness);
-                this.prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.color);
+                this.green.setBrightness(this.currentBrightness);
+                this.prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.green);
             }
 
             // Fade in stopper
@@ -87,7 +92,6 @@ public class SerpentsLEDLighting
             }
             return;
         }
-
         this.tm.addLine("LED's Fading Out...");
 
 
@@ -104,8 +108,8 @@ public class SerpentsLEDLighting
         ) {
             this.updateTimer.reset();
             this.currentBrightness = Range.clip(this.currentBrightness - 10, 0, 100);
-            this.color.setBrightness(this.currentBrightness);
-            this.prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.color);
+            this.green.setBrightness(this.currentBrightness);
+            this.prism.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, this.green);
         }
 
         // Fade out stopper

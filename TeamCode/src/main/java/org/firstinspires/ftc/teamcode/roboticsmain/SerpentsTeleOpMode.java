@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.roboticsmain;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsLEDLighting;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsMecanumDrive;
 
 import java.util.HashMap;
@@ -28,6 +29,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     // Hardware & Helpers
     SerpentsRobotHardware hardware;
     SerpentsMecanumDrive drivetrain;
+    SerpentsLEDLighting lighting;
 
     // Button Mappings
     Map<BooleanSupplier, Runnable> buttonMappings;
@@ -36,7 +38,9 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     public void runOpMode()
     {
         this.hardware = new SerpentsRobotHardware(hardwareMap, telemetry);
+        this.lighting = new SerpentsLEDLighting(24, hardwareMap, telemetry);
         this.hardware.initialize();
+        this.lighting.init();
 
         drivetrain = new SerpentsMecanumDrive(telemetry, this.hardware.getAllMovementMotors());
         buttonMappings = new HashMap<>();
