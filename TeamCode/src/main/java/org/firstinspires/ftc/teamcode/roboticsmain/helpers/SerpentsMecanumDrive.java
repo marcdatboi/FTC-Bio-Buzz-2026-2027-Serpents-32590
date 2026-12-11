@@ -13,6 +13,8 @@ public class SerpentsMecanumDrive
 {
     private DcMotor[] allMotors;
     private Telemetry telemetry;
+    private boolean isHalfSpeed;
+    private double flScale, frScale, blScale, brScale;
 
 
     // === Constructor ===
@@ -20,6 +22,14 @@ public class SerpentsMecanumDrive
     {
         this.allMotors = driveTrainMotors;
         this.telemetry = telemetry;
+        this.isHalfSpeed = false;
+
+        // Scaling
+        this.flScale = 0.8;
+        this.blScale = 0.8;
+
+        this.frScale = 1.00;
+        this.brScale = 1.00;
     }
 
     /**
@@ -32,10 +42,10 @@ public class SerpentsMecanumDrive
      */
     public double[] calculateMecanumPowers(double drive, double strafe, double turn) {
         // Kinematic equations for Mecanum drive
-        double frontLeft  = drive + strafe + turn;
-        double backLeft   = drive - strafe + turn;
-        double frontRight = drive - strafe - turn;
-        double backRight  = drive + strafe - turn;
+        double frontLeft  = (drive + strafe + turn) * this.flScale;
+        double backLeft   = (drive - strafe + turn) * this.blScale;
+        double frontRight = (drive - strafe - turn) * this.frScale;
+        double backRight  = (drive + strafe - turn) * this.brScale;
 
         // Normalize power values so no motor exceeds 1.0
         double max = Math.max(
@@ -50,12 +60,22 @@ public class SerpentsMecanumDrive
             backRight  /= max;
         }
 
+        if (isHalfSpeed) { // Set to 0.0 to avoid zero division error or negative nums, idk :/
+            frontLeft = (frontLeft == 0.0) ? 0.0 : frontLeft / 2;
+            backLeft = (frontLeft == 0.0) ? 0.0 : backLeft / 2;
+            frontRight = (frontLeft == 0.0) ? 0.0 : frontRight / 2;
+            backRight = (frontLeft == 0.0) ? 0.0 : backRight / 2;
+        }
+
         telemetry.addData("FL", frontLeft);
         telemetry.addData("BL", backLeft);
         telemetry.addData("FR", frontRight);
         telemetry.addData("BR", backRight);
+        telemetry.addData("IsHalfSpeed?", this.isHalfSpeed);
 
         // Returned in the requested order: frontRight, backRight, frontLeft, backLeft
         return new double[] { frontRight, backRight, frontLeft, backLeft };
     }
+
+    public void toggleSlowMode() { this.isHalfSpeed = !isHalfSpeed; }
 }

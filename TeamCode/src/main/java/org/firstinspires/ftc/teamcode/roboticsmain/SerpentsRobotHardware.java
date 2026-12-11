@@ -21,22 +21,33 @@ public class SerpentsRobotHardware {
     private DcMotor frontRight, backRight, frontLeft, backLeft;
     private DcMotor outtakeMotor;
     private DcMotor conveyorMotor;
-    private DcMotor turretMotor;
     private DcMotor intakeMotor;
     private DcMotor[] allMotors;
 
     // Servos
     private CRServo conveyorServo1, conveyorServo2;
     private CRServo[] conveyorServos;
-    private Servo gapServo; //
+    private Servo gapServo;
 
     // Arm
-    private Servo upperArmServo; //
-    private Servo lowerArmServo; //
+    private Servo upperArmServo;
+    private Servo lowerArmServo;
 
     // Misc
     private HardwareMap hwMap;
     private Telemetry telemetry;
+
+
+    // Gamepad state tracking
+    public boolean hasPressedA = false, hasPressedB = false, hasPressedX = false, hasPressedY = false;
+    public boolean hasPressedLeftTrigger = false, hasPressedRightTrigger = false;
+    public boolean hasPressedLeftBumper = false, hasPressedRightBumper = false;
+    public boolean hasPressedDpadUp = false, hasPressedDpadDown = false;
+
+    public boolean canPressLeftBumper = true;
+    public boolean canPressRightBumper = true;
+    public ElapsedTime leftBumperTimer;
+    public ElapsedTime rightBumperTimer;
 
 
     // === Constructor ===
@@ -80,15 +91,13 @@ public class SerpentsRobotHardware {
         this.outtakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        this.turretMotor = this.hwMap.get(DcMotor.class, "turretMotor"); // Port E3
-        this.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
 
         // --- Movement Motors ---
         for (DcMotor motor : allMotors) motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Mecanum Drive
         frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
         // --- Servos ---
@@ -98,8 +107,12 @@ public class SerpentsRobotHardware {
         this.gapServo = hwMap.get(Servo.class, "gapServo"); // Port E2
         this.upperArmServo = hwMap.get(Servo.class, "upperArmServo"); // E1
         this.lowerArmServo = hwMap.get(Servo.class, "lowerArmServo"); // E3
-
         this.conveyorServos = new CRServo[]{this.conveyorServo1, this.conveyorServo2};
+        this.upperArmServo.setDirection(Servo.Direction.REVERSE);
+
+        // Timers
+        this.leftBumperTimer = new ElapsedTime();
+        this.rightBumperTimer = new ElapsedTime();
 
         this.isInitialized = true;
         telemetry.addLine("Hardware Initialized ^w^");
@@ -308,23 +321,12 @@ public class SerpentsRobotHardware {
         this.gapServo.setPosition(position);
     }
 
-    public void resetServoPositions() throws NullPointerException {
-        isInitialized();
-        this.gapServo.setPosition(0.5);
-        this.lowerArmServo.setPosition(0.0);
-        this.upperArmServo.setPosition(0.0);
+    public void resetServoPosition() throws NullPointerException {
+        this.isInitialized();
+        this.gapServo.setPosition(0.5); //        NECTAR: 0.5 | POLLEN: 0.0
+        this.upperArmServo.setPosition(0.75); //  DOWN: 0.0 | UP: 0.85
+        this.lowerArmServo.setPosition(0.95); //  DOWN: 0.0 | UP: 1.0
     }
-
-    // TODO: Get the exact values for pollen and nectar
-//    public void lowerArm() throws NullPointerException {
-//        this.isInitialized();
-//        this.lowerArmServo.setPosition(0.7);
-//    }
-//
-//    public void raiseArm() throws NullPointerException {
-//        this.isInitialized();
-//        this.lowerArmServo.setPosition(0.0);
-//    }
 
 
     // --- Servo Getters ---
