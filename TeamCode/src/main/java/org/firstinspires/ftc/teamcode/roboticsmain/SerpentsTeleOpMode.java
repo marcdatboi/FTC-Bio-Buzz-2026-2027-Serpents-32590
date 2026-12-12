@@ -128,7 +128,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
 
         // Right Bumper - Pollen
         bindTo(() -> risingEdgeRightBumper, () -> {
-            hardware.setGapServoPosition(0.95);
+            hardware.setGapServoPosition(0.0); // 0.95
             hardware.rightBumperTimer.reset();
             hardware.hasPressedRightBumper = true;
             hardware.canPressRightBumper = false;
@@ -204,9 +204,14 @@ public class SerpentsTeleOpMode extends LinearOpMode {
         // Left Bumper Cooldown
         if (!hardware.canPressLeftBumper && hardware.leftBumperTimer.milliseconds() >= 500) { hardware.canPressLeftBumper = true; }
 
-        // Stop motors
-        hardware.stopOuttakeSequence();
-        hardware.stopIntakeSequence();
+        // Stop intake & outtake
+        if (!rightTrigger || !leftTrigger) {
+            hardware.stopOuttakeSequence();
+        }
+
+        if (!buttonA || !buttonY) {
+            hardware.stopIntakeSequence();
+        }
 
         // Telemetry stuff
         telemetry.update();
