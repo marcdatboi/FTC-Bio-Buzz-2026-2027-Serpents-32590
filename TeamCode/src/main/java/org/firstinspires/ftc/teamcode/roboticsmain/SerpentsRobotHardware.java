@@ -118,7 +118,7 @@ public class SerpentsRobotHardware {
 
 
         // --- Prism ---
-        this.lighting = new SerpentsLEDLighting(24, this.hwMap, this.telemetry);
+        this.lighting = new SerpentsLEDLighting(24, this.hwMap);
         this.lighting.init();
 
         this.isInitialized = true;
