@@ -38,7 +38,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     public void runOpMode()
     {
         this.hardware = new SerpentsRobotHardware(hardwareMap, telemetry);
-        this.lighting = new SerpentsLEDLighting(24, hardwareMap, telemetry);
+        this.lighting = new SerpentsLEDLighting(24, hardwareMap);
         this.hardware.initialize();
         this.lighting.init();
 
