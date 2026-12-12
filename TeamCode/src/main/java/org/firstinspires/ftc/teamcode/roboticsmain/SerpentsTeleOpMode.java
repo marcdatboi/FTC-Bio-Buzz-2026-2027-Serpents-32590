@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.roboticsmain;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.roboticsmain.helpers.HuskyLensHelper;
 import org.firstinspires.ftc.teamcode.roboticsmain.helpers.SerpentsMecanumDrive;
 
 import java.util.HashMap;
@@ -28,6 +29,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     // Hardware & Helpers
     SerpentsRobotHardware hardware;
     SerpentsMecanumDrive drivetrain;
+    HuskyLensHelper huskyLensHelper;
 
     // Button Mappings
     Map<BooleanSupplier, Runnable> buttonMappings;
@@ -36,7 +38,9 @@ public class SerpentsTeleOpMode extends LinearOpMode {
     public void runOpMode()
     {
         this.hardware = new SerpentsRobotHardware(hardwareMap, telemetry);
+        this.huskyLensHelper = new HuskyLensHelper(this, this.hardware);
         this.hardware.initialize();
+        this.huskyLensHelper.init();
 
         drivetrain = new SerpentsMecanumDrive(telemetry, this.hardware.getAllMovementMotors());
         buttonMappings = new HashMap<>();
@@ -48,6 +52,7 @@ public class SerpentsTeleOpMode extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested())
         {
             resetTemp();
+            this.huskyLensHelper.enableColorSorting();
 
             // Bind buttons & Mecanum Drive
             double[] mecanumPowers = drivetrain.calculateMecanumPowers(leftStickY, leftStickX, rightStickX);

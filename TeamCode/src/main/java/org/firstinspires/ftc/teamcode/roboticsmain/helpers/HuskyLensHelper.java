@@ -28,24 +28,22 @@ public class HuskyLensHelper
     // More references
     private LinearOpMode opMode;
     private SerpentsRobotHardware robotHardware;
-    private HardwareMap hwMap;
 
     /**
      * Constructor
-     * @param hwmap The hardwareMap containing the HuskyLens device
      * @param opModeRef Reference to the parent LinearOpMode for telemetry
      */
-    public HuskyLensHelper(HardwareMap hwmap, LinearOpMode opModeRef, SerpentsRobotHardware robotHardware) {
+    public HuskyLensHelper(LinearOpMode opModeRef, SerpentsRobotHardware robotHardware) {
         this.opMode = opModeRef;
         this.robotHardware = robotHardware;
-        this.hwMap = hwmap;
     }
 
     /**
      * Initializes the HuskyLens and sets it to COLOR_RECOGNITION mode.
      */
     public void init() {
-        this.huskyLens = this.hwMap.get(HuskyLens.class, "huskyLens");
+        this.robotHardware.isInitialized();
+        this.huskyLens = this.robotHardware.getHuskyLens();
 
         // Check communication with device
         if (!huskyLens.knock()) {
@@ -109,7 +107,7 @@ public class HuskyLensHelper
                         break;
 
                     case 2: // YELLOW
-                        robotHardware.setGapServoPosition(1.0);
+                        robotHardware.setGapServoPosition(0.0);
                         break;
                 }
             }

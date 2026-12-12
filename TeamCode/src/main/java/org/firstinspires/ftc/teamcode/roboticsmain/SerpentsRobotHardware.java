@@ -4,6 +4,7 @@
 
 package org.firstinspires.ftc.teamcode.roboticsmain;
 
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -36,6 +37,7 @@ public class SerpentsRobotHardware {
     // Misc
     private HardwareMap hwMap;
     private Telemetry telemetry;
+    private HuskyLens huskyLens;
 
 
     // Gamepad state tracking
@@ -113,6 +115,10 @@ public class SerpentsRobotHardware {
         // Timers
         this.leftBumperTimer = new ElapsedTime();
         this.rightBumperTimer = new ElapsedTime();
+
+        // Husky Lens
+        this.huskyLens = this.hwMap.get(HuskyLens.class, "huskyLens");
+
 
         this.isInitialized = true;
         telemetry.addLine("Hardware Initialized ^w^");
@@ -324,8 +330,8 @@ public class SerpentsRobotHardware {
     public void resetServoPosition() throws NullPointerException {
         this.isInitialized();
         this.gapServo.setPosition(0.5); //        NECTAR: 0.5 | POLLEN: 0.0
-        this.upperArmServo.setPosition(0.75); //  DOWN: 0.0 | UP: 0.85
-        this.lowerArmServo.setPosition(0.95); //  DOWN: 0.0 | UP: 1.0
+        this.upperArmServo.setPosition(0.75); //  DOWN: 1.0 | UP: 0.75
+        this.lowerArmServo.setPosition(0.95); //  DOWN: 0.0 | UP: 0.95
     }
 
 
@@ -350,5 +356,12 @@ public class SerpentsRobotHardware {
         telemetry.addLine("getUpperArmServo() >> Attempting to retrieve upper arm servo object...");
         this.isInitialized();
         return this.upperArmServo;
+    }
+
+
+    // --- Husky Lens ---
+    public HuskyLens getHuskyLens() {
+        this.isInitialized();
+        return this.huskyLens;
     }
 }
